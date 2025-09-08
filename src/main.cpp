@@ -44,7 +44,7 @@ static struct {
   int micDigitalValue;
 } g_currentInputState;
 
-static bool g_lastSwitchState = HIGH; // Assuming pull-up resistor, so HIGH means not pressed
+static bool g_lastSwitchState = HIGH; // pull-up resistor (high is default)
 static unsigned long g_switchPressStartTime = 0;
 static unsigned long g_lastSwitchPressTime = 0;
 static bool g_switchHeldShort = false;
@@ -116,10 +116,10 @@ static void handleMicInput() {
     g_micSampleCounter++;
     g_lastMicCheckTime = millis();
   } else if (millis() - g_lastMicCheckTime > MIC_SAMPLE_WINDOW_MS) {
-    g_micSampleCounter = 0; // Reset counter if no trigger in the window
+    g_micSampleCounter = 0;
   }
     
-  if (g_micSampleCounter >= MIC_NUM_SAMPLES_THRESHOLD) { // Threshold for triggering flash
+  if (g_micSampleCounter >= MIC_NUM_SAMPLES_THRESHOLD) {
       flashLightBlocking();
   }
 }
