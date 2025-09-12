@@ -55,6 +55,8 @@ static unsigned long g_lastMicCheckTime = 0;
 
 static int g_currentPresetIndex = 0;
 
+static bool g_isOn = false;
+
 
 WiFiUDP udp;
 
@@ -70,6 +72,10 @@ void setup() {
   pinMode(PIN_MIC_IN_ANALOG, INPUT);
   pinMode(PIN_MIC_IN_DIGITAL, INPUT);
   pinMode(PIN_SWITCH, INPUT_PULLUP); 
+
+  // turn the bulb on (to the first preset)
+  sendUDPPacket(BULB_COMMANDS_PRESET[g_currentPresetIndex]);
+  g_isOn = true;
 
 }
 
@@ -97,6 +103,7 @@ static void handleSwitchPress() {
     if (pressDuration >= SWITCH_LONGPRESS_TIME_MS && !g_switchHeldLong) {
       g_switchHeldLong = true;
       sendUDPPacket(BULB_COMMAND_OFF);
+      g_isOn = false;
     }
     else if (debounceDuration >= SWITCH_DEBOUNCE_TIME_MS && !g_switchHeldShort && !g_switchHeldLong) {
       g_currentPresetIndex = (g_currentPresetIndex + 1) % (sizeof(BULB_COMMANDS_PRESET) / sizeof(BULB_COMMANDS_PRESET[0]));
@@ -104,6 +111,7 @@ static void handleSwitchPress() {
 
       g_lastSwitchPressTime = millis();
       g_switchHeldShort = true;
+      g_isOn = true;
     }
   }
 
@@ -111,6 +119,10 @@ static void handleSwitchPress() {
 }
 
 static void handleMicInput() {
+
+  if (!g_isOn) {
+    return;
+  }
 
   if (g_currentInputState.micDigitalValue == LOW) {
     g_micSampleCounter++;
